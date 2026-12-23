@@ -32,3 +32,9 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+# SQLite write-ahead logs
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm

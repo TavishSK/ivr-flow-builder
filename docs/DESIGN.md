@@ -296,3 +296,34 @@ same constrained classification interface.
 
 Execution events are retained in the RuntimeSession object. The
 database persistence layer will be added separately.
+
+## 15. SQLite Persistence Implementation
+
+The application uses SQLAlchemy with SQLite for persistent storage.
+
+The database contains four primary tables:
+
+- flows: Flow identity and metadata.
+- flow_versions: Immutable JSON snapshots of individual flow versions.
+- sessions: Session status, active node, saved variables and retry state.
+- session_events: Individual runtime execution events.
+
+The session repository supports saving validated flow versions,
+creating sessions, appending execution events, updating session state,
+retrieving sessions and listing historical events.
+
+Execution events are written through the runtime engine's asynchronous
+event callback. The session state is updated after execution completes.
+
+Database connections are configurable through DATABASE_URL.
+
+The default SQLite database location is:
+
+data/ivr_flow_builder.db
+
+SQLite database and write-ahead log files are excluded from Git.
+
+Persistence tests use temporary SQLite databases. They close the
+original database engine, create a new engine against the same file,
+and verify that historical sessions and execution events remain
+available.
