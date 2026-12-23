@@ -1,0 +1,237 @@
+# Project F: AI-Assisted IVR Flow Builder and Simulator
+
+## 1. Project Overview
+
+The application allows a non-developer to visually design an Interactive Voice Response (IVR) flow, save different versions, and test the flow using a browser-based call simulator.
+
+Flows are stored as JSON data rather than hardcoded server logic. A runtime engine interprets the flow, manages caller interactions, invokes the AI intent classifier when required, and records session events.
+
+The application must remain functional even when the local AI model is slow, unavailable, or produces an invalid response.
+
+## 2. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React with Vite |
+| Flow Builder | React Flow |
+| Backend | Python with FastAPI |
+| API Validation | Pydantic |
+| Database | SQLite |
+| ORM | SQLAlchemy |
+| Live Simulator | WebSockets |
+| Local AI | Ollama with Qwen 2.5 3B |
+| Authentication | JWT-based authentication |
+| Testing | Pytest and HTTPX |
+| Containerisation | Docker Compose |
+| CI | GitHub Actions |
+
+All AI inference will happen locally. No paid AI APIs or external language-model services will be used.
+
+## 3. Architecture
+
+The system is divided into seven logical components:
+
+1. Builder UI: Allows users to create nodes, connect them, configure settings, save flows, and load existing versions.
+2. Backend API: Handles authentication, flow operations, validation, sessions, and analytics.
+3. Flow Validator: Checks the structure, required fields, connectivity, dead ends, and unsafe loops before saving or publishing.
+4. Runtime Engine: Executes any valid flow using node types and edges defined in the JSON document.
+5. AI Intent Service: Communicates with Ollama, validates model output, applies caching, and uses a rule-based fallback.
+6. Simulator: Provides interactive caller input over WebSockets and displays execution traces.
+7. Database: Stores users, flows, versions, sessions, and execution events.
+
+The frontend communicates with the backend API. It never communicates directly with the database or Ollama.
+
+## 4. Flow Data Model
+
+Each flow is stored as a JSON document containing:
+
+- flow_id: Unique flow identifier.
+- version: Version number.
+- start: ID of the starting node.
+- nodes: A dictionary of node IDs and their configurations.
+
+The following node types will be supported:
+
+| Node | Required configuration | Behaviour |
+|---|---|---|
+| prompt | text, next | Displays a message and continues. |
+| collect | timeout_seconds, max_retries, next, no_input | Waits for caller input. |
+| ai_intent | intents, confidence_threshold, edges | Classifies caller input. |
+| branch | conditions, default | Evaluates saved session values. |
+| transfer | queue_name | Ends the call by transferring to a queue. |
+| end | reason | Terminates the call. |
+
+The edge targets determine the next node. The engine will not contain flow-specific logic or hardcoded node IDs.
+
+For branch conditions, the application will support a limited set of safe comparison operators rather than executing arbitrary expressions.
+
+## 5. Database Design
+
+The database will contain the following main entities:
+
+**Users**
+- id
+- email
+- password_hash
+- created_at
+
+**Flows**
+- id
+- name
+- description
+- created_by
+- created_at
+- updated_at
+
+**FlowVersions**
+- id
+- flow_id
+- version_number
+- flow_json
+- is_published
+- created_at
+
+**Sessions**
+- id
+- flow_version_id
+- status
+- current_node_id
+- session_variables
+- retry_state
+- started_at
+- ended_at
+
+**SessionEvents**
+- id
+- session_id
+- node_id
+- event_type
+- caller_input
+- intent
+- confidence
+- decision_path
+- latency_ms
+- fallback_reason
+- event_data
+- created_at
+
+Each running session references a specific immutable flow version. Publishing a newer version will not affect sessions already in progress.
+
+## 6. Session Management
+
+Session state will be persisted in SQLite so that historical sessions and their traces survive application restarts.
+
+The active WebSocket connection will be managed in memory and associated with its session ID. The database remains the source of truth for session state and event history.
+
+Every node execution will create a session event. Retry counters and saved values will be maintained separately for each session.
+
+A disconnected caller will cause the session to be marked as disconnected and cleaned up without deleting its existing history.
+
+## 7. API Contract
+
+The planned REST API endpoints are:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/auth/login | Authenticate a user. |
+| GET | /api/flows | List flows. |
+| POST | /api/flows | Create a flow. |
+| GET | /api/flows/{id} | Retrieve a flow. |
+| GET | /api/flows/{id}/versions | List versions. |
+| POST | /api/flows/{id}/versions | Save a new version. |
+| POST | /api/flows/{id}/versions/{version}/publish | Publish a version. |
+| POST | /api/flows/{id}/sessions | Start a simulation. |
+| GET | /api/sessions | List sessions. |
+| GET | /api/sessions/{id} | Retrieve session details. |
+| GET | /api/sessions/{id}/events | Retrieve execution trace. |
+| GET | /api/flows/{id}/analytics | Retrieve flow analytics. |
+
+WebSocket endpoint:
+
+`/api/ws/sessions/{session_id}`
+
+List endpoints will support pagination. Protected endpoints will require authentication. Errors will use a consistent JSON response format with an error code, message, and optional details.
+
+## 8. Flow Validation
+
+A flow must pass server-side validation before it can be saved or published.
+
+The validator will check:
+
+1. The start node exists.
+2. Every edge points to an existing node.
+3. Every declared node is reachable from the start.
+4. No non-terminal node has a dead end.
+5. Required node fields are present and valid.
+6. Every AI intent has an edge, including a fallback edge.
+7. Cycles have a bounded retry mechanism and a reachable exit.
+
+Reachability will be checked using graph traversal. Cycles will be examined for bounded collect-node retry handling and an exit path through the no_input edge. The runtime engine will also enforce retry limits as a second safety measure.
+
+Validation errors will identify the affected node and the specific problem.
+
+## 9. AI Intent Reliability
+
+The AI service will accept caller text and the list of allowed intents for the current node.
+
+The expected response is structured JSON containing an intent and confidence score.
+
+The decision process will be:
+
+1. Check the recent-result cache for the same node and normalised caller text.
+2. If no cached result exists, call the local Ollama model with a three-second default timeout.
+3. Validate the response format and ensure that the intent belongs to the allowed list.
+4. Retry once if the response is invalid JSON or contains an unknown intent.
+5. Use the selected intent only when confidence meets the configured threshold.
+6. Use the fallback edge when confidence is too low or both response attempts are invalid.
+7. On timeout or model unavailability, use the rule-based classifier.
+8. If the rule-based classifier is also unsure, use the fallback edge.
+
+The rule-based classifier will support yes, no, callback, and unclear, including common Hinglish expressions such as "haan", "nahi", and "baad mein".
+
+Caller input will always be treated as data, not instructions. The model can return only an allowed intent. The runtime engine alone determines the next node using the saved flow edges.
+
+Every AI decision will record the input, resulting intent, confidence, decision path, latency, and fallback reason where applicable.
+
+## 10. Failure Handling
+
+| Failure scenario | Expected response |
+|---|---|
+| Ollama is offline | Use the rule-based classifier. |
+| Model response exceeds timeout | Use the rule-based classifier. |
+| Invalid model JSON | Retry once, then use fallback. |
+| Model returns an unknown intent | Retry once, then use fallback. |
+| Confidence below threshold | Take the fallback edge. |
+| Rule-based classifier is unsure | Take the fallback edge. |
+| Caller provides prompt-injection text | Treat it as ordinary input and validate the selected intent. |
+| Flow contains missing nodes or invalid edges | Reject the flow with node-specific errors. |
+| Caller remains silent | Apply collect retries and then follow no_input. |
+| Caller disconnects | Close the active session cleanly and preserve its events. |
+| New flow version is published | Existing sessions continue using their original version. |
+| Session attempts an unbounded loop | Reject the flow during validation or stop execution using retry limits. |
+
+## 11. Testing and Security
+
+Unit tests will cover flow validation, graph traversal, runtime execution, AI response parsing, caching, and fallback behaviour.
+
+Integration tests will cover REST endpoints, authentication, database persistence, and complete simulated sessions.
+
+A fake AI client will be used in automated tests so that tests do not depend on Ollama being installed or running.
+
+Passwords will be stored as hashes. Authentication will protect all write operations. Environment files, database files, logs, and dependencies will be excluded from Git.
+
+All flow data, caller replies, names, and test scenarios will be synthetic.
+
+## 12. Implementation Approach
+
+Development will follow the seven-day project plan:
+
+- Day 1: Design, prediction, schema, and flow validator.
+- Day 2: Runtime engine, rule-based classifier, and session storage.
+- Day 3: Ollama integration, caching, timeouts, and fallback.
+- Day 4: Visual flow builder.
+- Day 5: WebSocket simulator, execution trace, and versioning.
+- Day 6: Authentication, analytics, AI evaluation, and load testing.
+- Day 7: Docker Compose, CI, hardening, reports, and demo preparation.
+
+The implementation will be compared against this design. Any significant changes will be documented with their reasons.
