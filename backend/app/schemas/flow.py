@@ -24,6 +24,7 @@ class CollectNode(FlowModel):
     max_retries: int = Field(ge=0)
     next: str = Field(min_length=1)
     no_input: str = Field(min_length=1)
+    save_as: str = Field(default="last_input", min_length=1)
 
 
 class AIIntentNode(FlowModel):

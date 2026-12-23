@@ -1,0 +1,57 @@
+{
+  "flow_id": "customer_support",
+  "version": 1,
+  "start": "welcome",
+  "nodes": {
+    "welcome": {
+      "type": "prompt",
+      "text": "Welcome to Sunrise Support. Please describe your issue.",
+      "next": "collect_issue"
+    },
+    "collect_issue": {
+      "type": "collect",
+      "timeout_seconds": 8,
+      "max_retries": 2,
+      "next": "issue_intent",
+      "no_input": "no_response",
+      "save_as": "issue_description"
+    },
+    "issue_intent": {
+      "type": "ai_intent",
+      "intents": ["billing", "technical", "account", "unclear"],
+      "confidence_threshold": 0.7,
+      "edges": {
+        "billing": "billing_transfer",
+        "technical": "technical_transfer",
+        "account": "account_transfer",
+        "unclear": "clarify",
+        "fallback": "general_transfer"
+      }
+    },
+    "clarify": {
+      "type": "prompt",
+      "text": "Sorry, I did not understand. Please describe your issue again.",
+      "next": "collect_issue"
+    },
+    "billing_transfer": {
+      "type": "transfer",
+      "queue_name": "billing_support"
+    },
+    "technical_transfer": {
+      "type": "transfer",
+      "queue_name": "technical_support"
+    },
+    "account_transfer": {
+      "type": "transfer",
+      "queue_name": "account_support"
+    },
+    "general_transfer": {
+      "type": "transfer",
+      "queue_name": "general_support"
+    },
+    "no_response": {
+      "type": "end",
+      "reason": "no_input"
+    }
+  }
+}

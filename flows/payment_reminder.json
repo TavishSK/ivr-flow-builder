@@ -1,0 +1,57 @@
+{
+  "flow_id": "payment_reminder",
+  "version": 1,
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "type": "prompt",
+      "text": "Hello, this is Sunrise Finance. Is this Mr Verma?",
+      "next": "listen1"
+    },
+    "listen1": {
+      "type": "collect",
+      "timeout_seconds": 6,
+      "max_retries": 2,
+      "next": "intent1",
+      "no_input": "bye_unreached",
+      "save_as": "identity_confirmation"
+    },
+    "intent1": {
+      "type": "ai_intent",
+      "intents": ["yes", "no", "callback", "unclear"],
+      "confidence_threshold": 0.7,
+      "edges": {
+        "yes": "amount",
+        "no": "bye_wrong",
+        "callback": "bye_callback",
+        "unclear": "listen1",
+        "fallback": "human"
+      }
+    },
+    "amount": {
+      "type": "prompt",
+      "text": "Your instalment of Rs 4,500 is overdue. Can you pay by Friday?",
+      "next": "bye_done"
+    },
+    "human": {
+      "type": "transfer",
+      "queue_name": "collections"
+    },
+    "bye_done": {
+      "type": "end",
+      "reason": "completed"
+    },
+    "bye_wrong": {
+      "type": "end",
+      "reason": "wrong_number"
+    },
+    "bye_callback": {
+      "type": "end",
+      "reason": "callback"
+    },
+    "bye_unreached": {
+      "type": "end",
+      "reason": "no_input"
+    }
+  }
+}

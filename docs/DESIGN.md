@@ -235,3 +235,28 @@ Development will follow the seven-day project plan:
 - Day 7: Docker Compose, CI, hardening, reports, and demo preparation.
 
 The implementation will be compared against this design. Any significant changes will be documented with their reasons.
+
+## 13. Flow Schema Extension
+
+The collect node supports an additional optional field:
+
+- save_as: The session variable in which caller input is stored.
+  Its default value is "last_input".
+
+This extension allows branch nodes to evaluate caller responses or
+other previously saved session values using the configured comparison
+operators.
+
+Example:
+
+{
+  "type": "collect",
+  "timeout_seconds": 5,
+  "max_retries": 2,
+  "next": "customer_branch",
+  "no_input": "no_response",
+  "save_as": "customer_type"
+}
+
+The runtime stores the caller's response in session_variables under
+the specified key. Branch nodes can then use that key for evaluation.

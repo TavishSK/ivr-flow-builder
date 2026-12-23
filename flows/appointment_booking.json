@@ -1,0 +1,54 @@
+{
+  "flow_id": "appointment_booking",
+  "version": 1,
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "type": "prompt",
+      "text": "Welcome to Sunrise Clinic. Are you a premium or standard customer?",
+      "next": "collect_customer_type"
+    },
+    "collect_customer_type": {
+      "type": "collect",
+      "timeout_seconds": 8,
+      "max_retries": 2,
+      "next": "customer_type_branch",
+      "no_input": "no_response",
+      "save_as": "customer_type"
+    },
+    "customer_type_branch": {
+      "type": "branch",
+      "conditions": [
+        {
+          "field": "customer_type",
+          "operator": "eq",
+          "value": "premium",
+          "target": "premium_prompt"
+        }
+      ],
+      "default": "standard_prompt"
+    },
+    "premium_prompt": {
+      "type": "prompt",
+      "text": "Thank you. Premium appointments receive priority scheduling.",
+      "next": "premium_end"
+    },
+    "standard_prompt": {
+      "type": "prompt",
+      "text": "Thank you. Let us help you schedule a standard appointment.",
+      "next": "standard_end"
+    },
+    "premium_end": {
+      "type": "end",
+      "reason": "premium_booking_started"
+    },
+    "standard_end": {
+      "type": "end",
+      "reason": "standard_booking_started"
+    },
+    "no_response": {
+      "type": "end",
+      "reason": "no_input"
+    }
+  }
+}
