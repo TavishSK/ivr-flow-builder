@@ -4,6 +4,10 @@ import re
 from dataclasses import dataclass
 
 
+class IntentClassificationError(Exception):
+    """Raised when intent classification fails."""
+
+
 @dataclass(frozen=True)
 class RuleClassification:
     intent: str

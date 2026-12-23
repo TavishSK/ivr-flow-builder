@@ -260,3 +260,39 @@ Example:
 
 The runtime stores the caller's response in session_variables under
 the specified key. Branch nodes can then use that key for evaluation.
+
+## 14. Runtime Execution Contract
+
+The runtime engine is independent of the HTTP API and WebSocket layer.
+
+Each session receives a deep copy of its FlowDefinition when created.
+This preserves the flow version and configuration for the lifetime of
+that session.
+
+The engine supports:
+
+- Prompt execution and automatic transitions.
+- Caller input collection through an asynchronous input provider.
+- Timeout and empty-input handling.
+- Bounded collection retries.
+- AI intent routing through an injectable classifier.
+- Confidence threshold and allowed-intent enforcement.
+- Branch conditions evaluated against session variables.
+- Transfer and end termination.
+- Timestamped execution events.
+- Caller disconnection handling.
+- A configurable maximum-step safeguard.
+
+The collect node's max_retries value represents additional attempts
+after the initial attempt.
+
+Every visit to a collect node consumes an attempt. This includes
+visits caused by an unclear AI classification. Once the attempt
+budget is exhausted, the engine follows the no_input edge.
+
+The first runtime implementation uses the rule-based classifier.
+The local Ollama client will be integrated separately and will use the
+same constrained classification interface.
+
+Execution events are retained in the RuntimeSession object. The
+database persistence layer will be added separately.
