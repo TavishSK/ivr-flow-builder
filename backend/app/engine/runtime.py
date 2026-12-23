@@ -95,12 +95,14 @@ class RuntimeEngine:
         self,
         max_steps: int = 500,
         intent_classifier: IntentClassifier = classify_intent,
+        ai_intent_service: Any | None = None,
     ) -> None:
         if max_steps < 1:
             raise ValueError("max_steps must be at least 1.")
 
         self.max_steps = max_steps
         self.intent_classifier = intent_classifier
+        self.ai_intent_service = ai_intent_service
 
     def create_session(
         self,
@@ -388,48 +390,93 @@ class RuntimeEngine:
                     session.variables.get("last_input", "")
                 )
 
-                started = perf_counter()
-                fallback_reason: str | None = None
+                if self.ai_intent_service is not None:
+                    decision = await self.ai_intent_service.classify(
+                        caller_text=caller_text,
+                        node_id=node_id,
+                        intents=node.intents,
+                        confidence_threshold=node.confidence_threshold,
+                        flow_id=session.flow_id,
+                        flow_version=session.flow_version,
+                    )
 
-                try:
-                    result = self.intent_classifier(caller_text)
+                    intent = decision.intent
+                    confidence = decision.confidence
+                    decision_path = decision.decision_path
+                    classification_reason = (
+                        decision.classification_reason
+                    )
+                    fallback_reason = decision.fallback_reason
+                    latency_ms = decision.latency_ms
+                    use_fallback = decision.use_fallback
 
-                    intent = result.intent
-                    confidence = float(result.confidence)
-                    classification_reason = result.reason
+                else:
+                    started = perf_counter()
+                    fallback_reason: str | None = None
 
-                    latency_ms = (
-                        perf_counter() - started
-                    ) * 1000
+                    try:
+                        result = self.intent_classifier(caller_text)
 
-                except IntentClassificationError:
-                    intent = "unclear"
+                        intent = result.intent
+                        confidence = float(result.confidence)
+                        classification_reason = result.reason
+
+                        latency_ms = (
+                            perf_counter() - started
+                        ) * 1000
+
+                    except IntentClassificationError:
+                        intent = "unclear"
+                        confidence = 0.0
+                        classification_reason = "classifier_error"
+                        fallback_reason = "classifier_error"
+
+                        latency_ms = (
+                            perf_counter() - started
+                        ) * 1000
+
+                    decision_path = "rules"
+                    use_fallback = False
+
+                # The runtime independently enforces the allowed intent
+                # list and confidence threshold. A service or model cannot
+                # directly select an arbitrary flow node.
+                if (
+                    not isinstance(intent, str)
+                    or intent not in node.intents
+                ):
+                    fallback_reason = fallback_reason or (
+                        "intent_not_allowed"
+                    )
+                    use_fallback = True
+
+                if (
+                    isinstance(confidence, bool)
+                    or not isinstance(confidence, (int, float))
+                    or not 0 <= confidence <= 1
+                ):
+                    fallback_reason = fallback_reason or (
+                        "invalid_confidence"
+                    )
                     confidence = 0.0
-                    classification_reason = "classifier_error"
-                    fallback_reason = "classifier_error"
+                    use_fallback = True
 
-                    latency_ms = (
-                        perf_counter() - started
-                    ) * 1000
+                if confidence < node.confidence_threshold:
+                    fallback_reason = fallback_reason or (
+                        "below_confidence_threshold"
+                    )
+                    use_fallback = True
 
-                if (
-                    fallback_reason is None
-                    and intent not in node.intents
-                ):
-                    fallback_reason = "intent_not_allowed"
-
-                if (
-                    fallback_reason is None
-                    and confidence < node.confidence_threshold
-                ):
-                    fallback_reason = "below_confidence_threshold"
-
-                if fallback_reason is not None:
+                if use_fallback:
                     target = node.edges["fallback"]
-                    decision_path = "fallback"
                 else:
                     target = node.edges[intent]
-                    decision_path = "rules"
+
+                if use_fallback and decision_path not in (
+                    "cache",
+                    "fallback",
+                ):
+                    decision_path = "fallback"
 
                 await self._record(
                     session,

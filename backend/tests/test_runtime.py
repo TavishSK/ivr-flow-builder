@@ -496,3 +496,70 @@ def test_classifier_error_uses_fallback_edge():
 
     assert decision.data["decision_path"] == "fallback"
     assert decision.data["fallback_reason"] == "classifier_error"
+
+
+def test_runtime_uses_injected_ai_service():
+    from app.services.ai_intent_service import AIIntentService
+    from app.services.ollama_client import ModelIntent
+
+    class FakeClient:
+        async def classify_intent(self, caller_text, intents):
+            return ModelIntent(
+                intent="yes",
+                confidence=0.95,
+            )
+
+    service = AIIntentService(client=FakeClient())
+    engine = RuntimeEngine(ai_intent_service=service)
+    session = engine.create_session(ai_flow())
+
+    async def provider(session, node):
+        return "Yes, absolutely"
+
+    result = run_engine(engine, session, provider)
+
+    assert result.status == "ended"
+    assert result.end_reason == "accepted"
+
+    decision = next(
+        event
+        for event in result.events
+        if event.event_type == "ai_decision"
+    )
+
+    assert decision.data["decision_path"] == "model"
+    assert decision.data["intent"] == "yes"
+
+
+def test_runtime_continues_when_injected_model_times_out():
+    from app.services.ai_intent_service import AIIntentService
+
+    class SlowClient:
+        async def classify_intent(self, caller_text, intents):
+            await asyncio.sleep(0.1)
+
+    service = AIIntentService(
+        client=SlowClient(),
+        timeout_seconds=0.01,
+    )
+
+    engine = RuntimeEngine(ai_intent_service=service)
+    session = engine.create_session(ai_flow())
+
+    async def provider(session, node):
+        return "Haan bilkul"
+
+    result = run_engine(engine, session, provider)
+
+    assert result.status == "ended"
+    assert result.end_reason == "accepted"
+
+    decision = next(
+        event
+        for event in result.events
+        if event.event_type == "ai_decision"
+    )
+
+    assert decision.data["decision_path"] == "rules"
+    assert decision.data["fallback_reason"] == "model_timeout"
+    assert decision.data["target"] == "success"

@@ -327,3 +327,41 @@ Persistence tests use temporary SQLite databases. They close the
 original database engine, create a new engine against the same file,
 and verify that historical sessions and execution events remain
 available.
+
+## 16. Local Ollama AI Integration
+
+The AI intent service communicates with the local Ollama chat API
+using Qwen 2.5 3B.
+
+The service sends caller text as untrusted data and requests
+structured JSON containing:
+
+- intent: One allowed intent from the current flow node.
+- confidence: A numerical confidence between zero and one.
+
+The response schema restricts intent values to the configured list.
+The runtime independently validates the intent and confidence before
+using the corresponding flow edge.
+
+Reliability behaviour:
+
+1. Each model inference has a configurable three-second deadline.
+2. Invalid structured output and unknown intents are retried once.
+3. If the second response is invalid, the fallback edge is selected.
+4. Timeouts and unavailable Ollama services invoke the rule-based
+   classifier.
+5. A confident allowed rule-based result follows its corresponding
+   intent edge.
+6. An uncertain or unapproved rule-based result follows the fallback
+   edge.
+7. Results are cached by flow, version, node, normalised caller text,
+   allowed intents and confidence threshold.
+8. The cache has a configurable expiration and maximum entry count.
+
+The recorded AI decision includes the caller input, intent,
+confidence, decision path, latency, fallback reason and target node.
+
+Decision paths include model, rules, cache and fallback.
+
+Automated tests use fake asynchronous model clients and HTTPX mock
+transports. They do not require Ollama to run.
