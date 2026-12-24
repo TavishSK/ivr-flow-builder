@@ -25,6 +25,12 @@ class AIIntentDecision:
     fallback_reason: str | None = None
     classification_reason: str | None = None
     use_fallback: bool = False
+    model_intent: str | None = None
+    model_confidence: float | None = None
+    model_latency_ms: float | None = None
+    model_attempts: int = 0
+    model_failures: int = 0
+    invalid_model_responses: int = 0
 
 
 @dataclass(frozen=True)
@@ -111,6 +117,10 @@ class AIIntentService:
             entry.decision,
             decision_path="cache",
             latency_ms=0.0,
+            model_latency_ms=None,
+            model_attempts=0,
+            model_failures=0,
+            invalid_model_responses=0,
         )
 
     def _write_cache(
@@ -205,9 +215,33 @@ class AIIntentService:
             return cached
 
         started = perf_counter()
+        model_attempts = 0
+        model_failures = 0
+        invalid_model_responses = 0
+
+        def model_error_fallback(reason: str) -> AIIntentDecision:
+            elapsed_ms = (perf_counter() - started) * 1000
+
+            decision = self._rule_fallback(
+                caller_text,
+                intents,
+                confidence_threshold,
+                reason,
+                elapsed_ms,
+            )
+
+            return replace(
+                decision,
+                model_latency_ms=elapsed_ms,
+                model_attempts=model_attempts,
+                model_failures=model_failures,
+                invalid_model_responses=invalid_model_responses,
+            )
 
         # Invalid structured output and unknown intents get one retry.
         for attempt in range(2):
+            model_attempts += 1
+
             try:
                 model_result: ModelIntent = await asyncio.wait_for(
                     self.client.classify_intent(
@@ -218,50 +252,44 @@ class AIIntentService:
                 )
 
             except TimeoutError:
-                decision = self._rule_fallback(
-                    caller_text,
-                    intents,
-                    confidence_threshold,
-                    "model_timeout",
-                    (perf_counter() - started) * 1000,
-                )
+                model_failures += 1
+                decision = model_error_fallback("model_timeout")
                 self._write_cache(key, decision)
                 return decision
 
             except OllamaTimeoutError:
-                decision = self._rule_fallback(
-                    caller_text,
-                    intents,
-                    confidence_threshold,
-                    "model_timeout",
-                    (perf_counter() - started) * 1000,
-                )
+                model_failures += 1
+                decision = model_error_fallback("model_timeout")
                 self._write_cache(key, decision)
                 return decision
 
             except OllamaUnavailableError:
-                decision = self._rule_fallback(
-                    caller_text,
-                    intents,
-                    confidence_threshold,
-                    "model_unavailable",
-                    (perf_counter() - started) * 1000,
-                )
+                model_failures += 1
+                decision = model_error_fallback("model_unavailable")
                 self._write_cache(key, decision)
                 return decision
 
             except InvalidModelResponse:
+                model_failures += 1
+                invalid_model_responses += 1
+
                 if attempt == 0:
                     continue
+
+                elapsed_ms = (perf_counter() - started) * 1000
 
                 decision = AIIntentDecision(
                     intent="unclear",
                     confidence=0.0,
                     decision_path="fallback",
-                    latency_ms=(perf_counter() - started) * 1000,
+                    latency_ms=elapsed_ms,
                     fallback_reason="invalid_response_after_retry",
                     classification_reason="model_output_invalid",
                     use_fallback=True,
+                    model_latency_ms=elapsed_ms,
+                    model_attempts=model_attempts,
+                    model_failures=model_failures,
+                    invalid_model_responses=invalid_model_responses,
                 )
 
                 self._write_cache(key, decision)
@@ -275,17 +303,26 @@ class AIIntentService:
                 or not isinstance(model_result.confidence, (int, float))
                 or not 0 <= model_result.confidence <= 1
             ):
+                model_failures += 1
+                invalid_model_responses += 1
+
                 if attempt == 0:
                     continue
+
+                elapsed_ms = (perf_counter() - started) * 1000
 
                 decision = AIIntentDecision(
                     intent="unclear",
                     confidence=0.0,
                     decision_path="fallback",
-                    latency_ms=(perf_counter() - started) * 1000,
+                    latency_ms=elapsed_ms,
                     fallback_reason="invalid_response_after_retry",
                     classification_reason="model_output_not_allowed",
                     use_fallback=True,
+                    model_latency_ms=elapsed_ms,
+                    model_attempts=model_attempts,
+                    model_failures=model_failures,
+                    invalid_model_responses=invalid_model_responses,
                 )
 
                 self._write_cache(key, decision)
@@ -302,6 +339,12 @@ class AIIntentService:
                     fallback_reason="below_confidence_threshold",
                     classification_reason="model_confidence_too_low",
                     use_fallback=True,
+                    model_intent=model_result.intent,
+                    model_confidence=float(model_result.confidence),
+                    model_latency_ms=latency_ms,
+                    model_attempts=model_attempts,
+                    model_failures=model_failures,
+                    invalid_model_responses=invalid_model_responses,
                 )
             else:
                 decision = AIIntentDecision(
@@ -311,6 +354,12 @@ class AIIntentService:
                     latency_ms=latency_ms,
                     classification_reason="valid_model_response",
                     use_fallback=False,
+                    model_intent=model_result.intent,
+                    model_confidence=float(model_result.confidence),
+                    model_latency_ms=latency_ms,
+                    model_attempts=model_attempts,
+                    model_failures=model_failures,
+                    invalid_model_responses=invalid_model_responses,
                 )
 
             self._write_cache(key, decision)

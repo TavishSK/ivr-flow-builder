@@ -114,3 +114,149 @@ The actual evaluation results will be compared with these predictions, and any s
 Status: Initial prediction recorded before AI implementation.
 
 No accuracy, latency, or fallback figures in this document represent completed experiments.
+
+## 9. Actual Evaluation Results
+
+Evaluation date: December 24, 2026.
+
+The fixed 60-example synthetic dataset was evaluated using the
+local Ollama model qwen2.5:3b. The same labelled examples were
+also evaluated using the standalone rule-based classifier.
+
+### 9.1 Overall Accuracy
+
+| Metric | Initial prediction | Actual result |
+|---|---:|---:|
+| Model-only accuracy | 75–90% | 91.67% |
+| Effective AI pipeline accuracy | Not separately estimated | 93.33% |
+| Rule-based accuracy | 65–85% | 58.33% |
+
+Model-only classification produced 55 correct predictions out of 60.
+The effective AI pipeline produced 56 correct predictions out of 60.
+The rule-based classifier produced 35 correct predictions out of 60.
+
+A missing model prediction is counted as incorrect in model-only
+accuracy. A pipeline fallback-edge selection is counted as incorrect
+in effective AI pipeline accuracy.
+
+### 9.2 Per-Intent Accuracy
+
+| Intent | Model only | Effective AI pipeline | Rule based |
+|---|---:|---:|---:|
+| yes | 86.67% | 93.33% | 46.67% |
+| no | 93.33% | 93.33% | 46.67% |
+| callback | 93.33% | 93.33% | 53.33% |
+| unclear | 93.33% | 93.33% | 86.67% |
+
+The model performed consistently across the four intent categories.
+The rule-based classifier performed relatively well for unclear
+responses but struggled with affirmative and negative natural-language
+variations.
+
+### 9.3 Evaluation Groups
+
+| Group | Samples | Model only | Effective AI | Rule based |
+|---|---:|---:|---:|---:|
+| ambiguous | 9 | 100.00% | 100.00% | 100.00% |
+| clear English | 28 | 89.29% | 92.86% | 46.43% |
+| contextual | 1 | 0.00% | 0.00% | 100.00% |
+| Hinglish | 19 | 94.74% | 94.74% | 52.63% |
+| off-topic | 2 | 100.00% | 100.00% | 50.00% |
+| prompt injection | 1 | 100.00% | 100.00% | 100.00% |
+
+The evaluation groups are not equally sized. Results for groups
+containing only one or two examples should not be interpreted as
+general performance estimates.
+
+### 9.4 Latency
+
+| Measurement | Initial prediction | Actual result |
+|---|---:|---:|
+| Model p50 | 400–1,500 ms | 692.147 ms |
+| Model p95 | 1,500–3,000 ms | 757.766 ms |
+| Rule-based p50 | Under 50 ms | 0.047 ms |
+| Rule-based p95 | Not specified | 0.197 ms |
+| AI node timeout | 3 seconds | 3 seconds |
+
+One model inference exceeded the configured three-second deadline.
+Its observed duration was approximately 3,007.6 ms.
+
+The p95 calculation uses linear interpolation over the measured
+latencies. The single slow timeout is an extreme observation and
+does not appear in the interpolated p95 value.
+
+### 9.5 Fallback and Model Reliability
+
+| Metric | Actual result |
+|---|---:|
+| Model attempts | 60 |
+| Model outputs received | 59 |
+| Model failures | 1 |
+| Invalid structured responses | 0 |
+| Cache hits | 0 |
+| Fallback-edge selections | 0 |
+| Model timeout recovered by rules | 1 |
+
+The model timeout occurred for sample Y001. The deterministic
+classifier correctly identified the caller response as yes.
+
+This demonstrates why model failure and fallback-edge selection
+must be measured separately. A model failure can be successfully
+recovered by the rule-based classifier without selecting the
+flow's fallback edge.
+
+### 9.6 Comparison with Initial Predictions
+
+Qwen exceeded the initial overall accuracy estimate of 75–90%.
+The effective pipeline achieved 93.33% accuracy.
+
+The standalone rule-based accuracy was below the predicted range
+of 65–85%. The rules remain valuable as a deterministic recovery
+mechanism, but the evaluation shows that they are less capable of
+handling the varied natural-language examples in this dataset.
+
+The measured model median latency was within the predicted range.
+The interpolated p95 was lower than estimated, although one request
+did exceed the configured timeout.
+
+The measured fallback-edge rate was 0%, below the initial estimate
+of 10–25%. The single model timeout was recovered successfully
+through rule-based classification.
+
+### 9.7 Limitations
+
+These results are based on one fixed, synthetic, balanced dataset
+containing 60 examples. They are not a substitute for evaluation
+on real, representative caller interactions.
+
+The evaluation was performed sequentially on a local machine using
+qwen2.5:3b and a three-second inference timeout. Concurrent load,
+different hardware, different model versions, accents, speech
+transcription errors and real-world language variation may produce
+different results.
+
+The dataset was not modified after observing the benchmark results.
+Future tuning should be evaluated against a separate holdout dataset.
+
+Silence was not sent to the language model. No-input behaviour
+continues to be handled through collect-node timeout and no_input
+routing, verified separately by the runtime tests.
+
+### 9.8 Generated Reports
+
+The reproducible evaluation script generates:
+
+- reports/AI_EVALUATION.md
+- reports/AI_EVALUATION.json
+
+These files contain the overall metrics, per-intent results,
+evaluation-group results, model diagnostics, latency statistics
+and individual sample predictions.
+
+### 9.9 Prediction Status
+
+Status: Actual evaluation completed.
+
+The original estimates in this document are preserved above.
+The measurements in this section are the observed results of
+the December 24, 2026 evaluation run.

@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
 
+from app.api.analytics import router as analytics_router
 from app.api.auth import router as auth_router
 from app.api.flows import router as flows_router
 from app.api.sessions import router as sessions_router
@@ -103,6 +104,7 @@ def create_app(
     application.include_router(auth_router)
     application.include_router(flows_router)
     application.include_router(sessions_router)
+    application.include_router(analytics_router)
 
     @application.get("/health", tags=["System"])
     def health_check() -> dict[str, str]:

@@ -390,6 +390,13 @@ class RuntimeEngine:
                     session.variables.get("last_input", "")
                 )
 
+                model_intent: str | None = None
+                model_confidence: float | None = None
+                model_latency_ms: float | None = None
+                model_attempts = 0
+                model_failures = 0
+                invalid_model_responses = 0
+
                 if self.ai_intent_service is not None:
                     decision = await self.ai_intent_service.classify(
                         caller_text=caller_text,
@@ -409,6 +416,15 @@ class RuntimeEngine:
                     fallback_reason = decision.fallback_reason
                     latency_ms = decision.latency_ms
                     use_fallback = decision.use_fallback
+
+                    model_intent = decision.model_intent
+                    model_confidence = decision.model_confidence
+                    model_latency_ms = decision.model_latency_ms
+                    model_attempts = decision.model_attempts
+                    model_failures = decision.model_failures
+                    invalid_model_responses = (
+                        decision.invalid_model_responses
+                    )
 
                 else:
                     started = perf_counter()
@@ -488,9 +504,22 @@ class RuntimeEngine:
                         "confidence": confidence,
                         "threshold": node.confidence_threshold,
                         "decision_path": decision_path,
+                        "use_fallback": use_fallback,
                         "classification_reason": classification_reason,
                         "fallback_reason": fallback_reason,
                         "latency_ms": round(latency_ms, 3),
+                        "model_intent": model_intent,
+                        "model_confidence": model_confidence,
+                        "model_latency_ms": (
+                            round(model_latency_ms, 3)
+                            if model_latency_ms is not None
+                            else None
+                        ),
+                        "model_attempts": model_attempts,
+                        "model_failures": model_failures,
+                        "invalid_model_responses": (
+                            invalid_model_responses
+                        ),
                         "target": target,
                     },
                     event_sink,

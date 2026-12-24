@@ -476,3 +476,70 @@ terminal `disconnected` session status.
 A live execution is not automatically resumed after a server or network
 failure. Persisted session records and event history remain available
 for inspection.
+
+## 20. Analytics and AI Evaluation
+
+### Flow Analytics
+
+The authenticated endpoint `GET /api/flows/{flow_id}/analytics`
+aggregates persisted sessions and runtime events across all versions
+of the requested flow.
+
+Session metrics include total sessions, status counts, completion,
+transfer, disconnect and failure rates. These rates use all sessions
+for that flow as their denominator.
+
+Event metrics include total events, counts by event type and caller
+input counts.
+
+AI metrics include decision counts, intent counts, decision paths,
+fallback counts and rates, fallback reasons, average confidence,
+model attempts, model failures, invalid structured responses, and
+p50/p95 latency.
+
+A cached decision is not counted as a new model inference. It can
+still count as a fallback when the cached decision selects the
+fallback edge.
+
+### Fixed Synthetic Evaluation Dataset
+
+The evaluation dataset is stored at
+`backend/evaluation/intent_dataset.json`.
+
+It contains 60 manually labelled synthetic caller replies with
+15 examples for each intent: yes, no, callback and unclear.
+
+The dataset includes English, Hinglish, ambiguous, incomplete,
+off-topic, contextual and prompt-injection examples. The dataset
+is validated for sample count, unique IDs and balanced labels before
+evaluation starts.
+
+Silence is excluded from ordinary text classification and remains
+covered by collect-node timeout and no_input runtime behaviour.
+
+### Evaluation Method
+
+The reproducible command is:
+
+`PYTHONPATH=backend python -m scripts.evaluate_ai`
+
+The script uses the configured local Ollama model and the existing
+AIIntentService. It compares three outcomes using the same examples:
+
+1. Model-only: the raw allowed model intent, regardless of confidence.
+2. Effective AI pipeline: the intent accepted after confidence checks
+   and rule-based fallback. An unclassified or fallback-edge result
+   counts as incorrect.
+3. Rule-based baseline: the independent deterministic classifier.
+
+The report calculates overall and per-intent accuracy, accuracy by
+evaluation group, classification coverage, fallback rate, model
+failure counts, invalid response counts, and p50/p95 latency.
+
+The script generates:
+
+- `reports/AI_EVALUATION.md`
+- `reports/AI_EVALUATION.json`
+
+These generated measurements are separate from the initial estimates
+recorded in `docs/PREDICTION.md`.
