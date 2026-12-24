@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import os
+import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import sessionmaker
+
+from app.api.auth import router as auth_router
+from app.core.database import (
+    create_tables,
+    get_db,
+)
+from app.core.database import engine as default_engine
+from app.core.security import hash_password
+from app.models.db_models import UserRecord
+
+
+def create_app(
+    database_engine: Engine = default_engine,
+    demo_user_email: str | None = None,
+    demo_user_password: str | None = None,
+    token_secret: str | None = None,
+) -> FastAPI:
+    email = (
+        demo_user_email
+        or os.getenv("DEMO_USER_EMAIL", "demo@ivr.local")
+    ).strip().lower()
+
+    password = (
+        demo_user_password
+        or os.getenv("DEMO_USER_PASSWORD", "DemoPass123!")
+    )
+
+    secret = (
+        token_secret
+        or os.getenv("APP_TOKEN_SECRET")
+        or secrets.token_urlsafe(32)
+    )
+
+    expiry_seconds = int(
+        os.getenv("ACCESS_TOKEN_MINUTES", "60")
+    ) * 60
+
+    factory = sessionmaker(
+        bind=database_engine,
+        expire_on_commit=False,
+        autoflush=False,
+    )
+
+    @asynccontextmanager
+    async def lifespan(
+        application: FastAPI,
+    ) -> AsyncIterator[None]:
+        create_tables(database_engine)
+
+        with factory() as database:
+            existing_user = database.get(UserRecord, email)
+
+            if existing_user is None:
+                database.add(
+                    UserRecord(
+                        email=email,
+                        password_hash=hash_password(password),
+                    )
+                )
+                database.commit()
+
+        yield
+
+    application = FastAPI(
+        title="AI-Assisted IVR Flow Builder and Simulator",
+        description=(
+            "Visual IVR flow management, local AI intent "
+            "classification and simulated call execution."
+        ),
+        version="1.0.0",
+        lifespan=lifespan,
+    )
+
+    application.state.token_secret = secret
+    application.state.token_expiry_seconds = expiry_seconds
+    application.state.database_engine = database_engine
+    application.state.demo_user_email = email
+
+    def database_dependency():
+        with factory() as database:
+            yield database
+
+    application.dependency_overrides[get_db] = database_dependency
+
+    application.include_router(auth_router)
+
+    @application.get("/health", tags=["System"])
+    def health_check():
+        return {
+            "status": "healthy",
+            "service": "ivr-flow-builder",
+        }
+
+    return application
+
+
+app = create_app()

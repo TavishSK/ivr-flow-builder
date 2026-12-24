@@ -193,3 +193,23 @@ class SessionEventRecord(Base):
         String(40),
         nullable=False,
     )
+
+
+class UserRecord(Base):
+    __tablename__ = "users"
+
+    email: Mapped[str] = mapped_column(
+        String(254),
+        primary_key=True,
+    )
+
+    password_hash: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    created_at: Mapped[str] = mapped_column(
+        String(40),
+        default=utc_timestamp,
+        nullable=False,
+    )

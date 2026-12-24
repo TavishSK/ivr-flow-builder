@@ -365,3 +365,25 @@ Decision paths include model, rules, cache and fallback.
 
 Automated tests use fake asynchronous model clients and HTTPX mock
 transports. They do not require Ollama to run.
+
+## 17. Authentication Implementation
+
+The REST API uses signed HS256 JWT access tokens.
+
+The authentication implementation includes:
+
+- A seeded demo user.
+- PBKDF2-SHA256 password hashing with a random salt.
+- Constant-time password hash comparison.
+- Signed JWT access tokens with issued-at and expiry claims.
+- Bearer-token authentication dependencies.
+- Rejection of missing, malformed, expired and tampered tokens.
+- Protection of authenticated profile endpoints.
+
+The application reads its token signing secret from
+APP_TOKEN_SECRET when configured. Local development can use a
+process-generated secret. Production deployments must configure a
+stable, securely generated secret outside Git.
+
+The demo account is intended only for synthetic assignment testing.
+It must be replaced or disabled before real-world deployment.
