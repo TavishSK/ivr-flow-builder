@@ -10,6 +10,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
 
 from app.api.auth import router as auth_router
+from app.api.flows import router as flows_router
 from app.core.database import (
     create_tables,
     get_db,
@@ -93,6 +94,7 @@ def create_app(
     application.dependency_overrides[get_db] = database_dependency
 
     application.include_router(auth_router)
+    application.include_router(flows_router)
 
     @application.get("/health", tags=["System"])
     def health_check():

@@ -387,3 +387,35 @@ stable, securely generated secret outside Git.
 
 The demo account is intended only for synthetic assignment testing.
 It must be replaced or disabled before real-world deployment.
+
+## 18. Flow Management API
+
+The authenticated Flow Management API exposes:
+
+- POST /api/flows: Create a flow and its initial version.
+- GET /api/flows: List flows with pagination.
+- GET /api/flows/{id}: Retrieve flow metadata and version information.
+- POST /api/flows/{id}/versions: Save a new version.
+- GET /api/flows/{id}/versions: List versions.
+- GET /api/flows/{id}/versions/{version}: Retrieve a particular version.
+- POST /api/flows/{id}/versions/{version}/publish: Publish a version.
+
+The server assigns version numbers. A new flow begins at version 1,
+and each subsequent successful save increments the version.
+
+Every version is structurally and graph-validated before it is saved.
+Invalid flows receive HTTP 422 responses with node-specific issues.
+
+Duplicate flow creation receives HTTP 409. Missing flows and versions
+receive HTTP 404.
+
+All flow management routes require an authenticated bearer token.
+
+Publishing clears the published flag from previous versions of the
+same flow and marks the selected version as published.
+
+Running sessions reference the database ID of the version they
+started with. Publishing a new version does not update that reference
+or modify the existing JSON snapshot.
+
+The flow API supports paginated listing with bounded page sizes.
