@@ -181,3 +181,29 @@ def test_ollama_transport_timeout_is_reported():
                 ["yes", "no"],
             )
         )
+
+
+def test_ollama_client_uses_environment_base_url(monkeypatch):
+    monkeypatch.setenv(
+        "OLLAMA_BASE_URL",
+        "http://ollama:11434/",
+    )
+
+    client = OllamaClient()
+
+    assert client.base_url == "http://ollama:11434"
+
+
+def test_ollama_client_explicit_base_url_overrides_environment(
+    monkeypatch,
+):
+    monkeypatch.setenv(
+        "OLLAMA_BASE_URL",
+        "http://ollama:11434",
+    )
+
+    client = OllamaClient(
+        base_url="http://localhost:11434/",
+    )
+
+    assert client.base_url == "http://localhost:11434"

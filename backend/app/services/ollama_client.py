@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -32,12 +33,18 @@ class OllamaClient:
     def __init__(
         self,
         model: str = "qwen2.5:3b",
-        base_url: str = "http://localhost:11434",
+        base_url: str | None = None,
         timeout_seconds: float = 3.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.model = model
-        self.base_url = base_url.rstrip("/")
+        self.base_url = (
+            base_url
+            or os.getenv(
+                "OLLAMA_BASE_URL",
+                "http://localhost:11434",
+            )
+        ).rstrip("/")
         self.timeout_seconds = timeout_seconds
         self.transport = transport
 
