@@ -543,3 +543,85 @@ The script generates:
 
 These generated measurements are separate from the initial estimates
 recorded in `docs/PREDICTION.md`.
+
+## 21. Concurrent Session Load Testing
+
+The load-test script is:
+
+`backend/scripts/load_test.py`
+
+It defaults to 50 sessions and 50 concurrent WebSocket connections:
+
+`PYTHONPATH=backend python -m scripts.load_test`
+
+The test uses a uniquely named synthetic flow containing prompt,
+collect and end nodes. It deliberately excludes AI inference so that
+session and WebSocket concurrency can be measured independently
+from model inference latency.
+
+Each simulated caller:
+
+1. Authenticates through the REST login endpoint.
+2. Creates a session against the load-test flow.
+3. Opens an authenticated WebSocket.
+4. Receives the prompt and input request.
+5. Sends a unique synthetic caller response.
+6. Receives the completed session event.
+
+The script measures session creation latency, WebSocket connection
+latency, total WebSocket execution latency, throughput, completion
+rate and failures.
+
+After execution, it checks persisted session records, terminal
+statuses and event counts through the REST APIs.
+
+Generated reports:
+
+- `reports/LOAD_TEST_50_SESSIONS.md`
+- `reports/LOAD_TEST_50_SESSIONS.json`
+
+The result describes the tested local environment and is not a
+claim about production-scale capacity or concurrent AI inference.
+
+### Actual 50-Session Load-Test Results
+
+Evaluation date: December 24, 2026.
+
+The concurrent session test was executed against the local running
+FastAPI application using 50 concurrent authenticated WebSocket
+sessions and a deterministic prompt, collect and end flow.
+
+Observed results:
+
+| Metric | Actual result |
+|---|---:|
+| Sessions requested | 50 |
+| Sessions created | 50 |
+| Sessions completed | 50 |
+| Completion rate | 100% |
+| Creation failures | 0 |
+| WebSocket failures | 0 |
+| Session execution latency p50 | 287.726 ms |
+| Session execution latency p95 | 350.391 ms |
+| WebSocket connection latency p50 | 37.457 ms |
+| WebSocket connection latency p95 | 267.706 ms |
+| Completed sessions per second | 127.806 |
+| Persisted sessions | 50 |
+| Persisted runtime events | 200 |
+| Persistence verification | Passed |
+
+All 50 sessions completed through the expected runtime path.
+The test verified prompt execution, caller input collection,
+caller input persistence and terminal completion events.
+
+The benchmark excluded AI inference to isolate session execution,
+WebSocket concurrency and database persistence.
+
+These measurements describe one local test run and are not a
+production capacity guarantee. Results may differ with hardware,
+server workers, database configuration and concurrent workloads.
+
+Generated reports:
+
+- reports/LOAD_TEST_50_SESSIONS.md
+- reports/LOAD_TEST_50_SESSIONS.json

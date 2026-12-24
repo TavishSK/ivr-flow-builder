@@ -1,0 +1,1065 @@
+{
+  "report_title": "IVR 50-Session Concurrency Load Test",
+  "generated_at": "2026-12-24T08:43:29.744138+00:00",
+  "configuration": {
+    "base_url": "http://127.0.0.1:8000",
+    "sessions_requested": 50,
+    "concurrency": 50,
+    "flow_id": "load_test_20261224_084329_150657",
+    "flow_type": "deterministic_prompt_collect_end",
+    "ai_inference_included": false
+  },
+  "environment": {
+    "python": "3.14.10",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+  },
+  "results": {
+    "requested_sessions": 50,
+    "sessions_created": 50,
+    "websocket_attempts": 50,
+    "sessions_completed": 50,
+    "creation_failures": 0,
+    "websocket_failures": 0,
+    "total_failures": 0,
+    "completion_rate_percent": 100.0,
+    "creation_duration_seconds": 0.172,
+    "execution_duration_seconds": 0.391,
+    "completed_sessions_per_second": 127.806,
+    "creation_latency_ms": {
+      "count": 50,
+      "min_ms": 23.237,
+      "mean_ms": 88.951,
+      "p50_ms": 88.904,
+      "p95_ms": 137.729,
+      "max_ms": 168.434
+    },
+    "session_latency_ms": {
+      "count": 50,
+      "min_ms": 159.494,
+      "mean_ms": 262.545,
+      "p50_ms": 287.726,
+      "p95_ms": 350.391,
+      "max_ms": 357.209
+    },
+    "connection_latency_ms": {
+      "count": 50,
+      "min_ms": 21.35,
+      "mean_ms": 78.132,
+      "p50_ms": 37.457,
+      "p95_ms": 267.706,
+      "max_ms": 269.286
+    },
+    "persisted_sessions": 50,
+    "persisted_ended_sessions": 50,
+    "persisted_events": 200,
+    "expected_events": 200,
+    "persistence_verified": true,
+    "all_sessions_passed": true
+  },
+  "failures": [],
+  "sessions": [
+    {
+      "index": 1,
+      "session_id": "9446d777-defe-4b91-b5d5-2d510951eaf6",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 160.785,
+      "connection_latency_ms": 49.855,
+      "error": null
+    },
+    {
+      "index": 2,
+      "session_id": "6d727cdd-4753-4ae5-9291-96d5721c24e4",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 323.032,
+      "connection_latency_ms": 48.44,
+      "error": null
+    },
+    {
+      "index": 3,
+      "session_id": "8b89d48e-be8e-4dc9-af9b-8ab069fe957b",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 190.112,
+      "connection_latency_ms": 45.831,
+      "error": null
+    },
+    {
+      "index": 4,
+      "session_id": "8b15fe04-8479-4aea-b59a-db531f7c7f67",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 173.871,
+      "connection_latency_ms": 45.033,
+      "error": null
+    },
+    {
+      "index": 5,
+      "session_id": "32ccce81-d4a0-4770-966e-a7e0e82b0be0",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 159.494,
+      "connection_latency_ms": 43.445,
+      "error": null
+    },
+    {
+      "index": 6,
+      "session_id": "36fc24e7-0eb4-4776-b3a0-e9d909a0680c",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 161.197,
+      "connection_latency_ms": 43.261,
+      "error": null
+    },
+    {
+      "index": 7,
+      "session_id": "412ee8bc-f2e3-4c88-878d-39678a654e24",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 163.448,
+      "connection_latency_ms": 42.538,
+      "error": null
+    },
+    {
+      "index": 8,
+      "session_id": "5dcebaa9-cd0b-4fc7-9122-999ed0fbf6d4",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 178.045,
+      "connection_latency_ms": 41.819,
+      "error": null
+    },
+    {
+      "index": 9,
+      "session_id": "08c175b4-a0a2-492e-972c-1ed46f69d92b",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 188.641,
+      "connection_latency_ms": 41.271,
+      "error": null
+    },
+    {
+      "index": 10,
+      "session_id": "7ebe904e-49ad-4c38-bf8e-c991a7534691",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 190.388,
+      "connection_latency_ms": 40.575,
+      "error": null
+    },
+    {
+      "index": 11,
+      "session_id": "c6dbaed4-ef01-4984-9df8-dbb563065349",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 192.462,
+      "connection_latency_ms": 39.94,
+      "error": null
+    },
+    {
+      "index": 12,
+      "session_id": "8acc06b8-809a-4f38-a383-9895fac769e5",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 194.91,
+      "connection_latency_ms": 39.285,
+      "error": null
+    },
+    {
+      "index": 13,
+      "session_id": "0ccfe187-03f9-4cb1-9ed4-8a17a21bc50f",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 197.844,
+      "connection_latency_ms": 38.888,
+      "error": null
+    },
+    {
+      "index": 14,
+      "session_id": "aafb81b5-5aad-44a2-a3cd-f7ab226ac6a9",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 203.067,
+      "connection_latency_ms": 38.471,
+      "error": null
+    },
+    {
+      "index": 15,
+      "session_id": "a31947b4-6906-44e1-a87c-4c975dabaed3",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 205.489,
+      "connection_latency_ms": 37.933,
+      "error": null
+    },
+    {
+      "index": 16,
+      "session_id": "82337a70-0924-4bcb-877c-3735ca440b3f",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 199.023,
+      "connection_latency_ms": 36.981,
+      "error": null
+    },
+    {
+      "index": 17,
+      "session_id": "f7e4300f-9c62-4d3d-bb58-24b83ef559eb",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 206.347,
+      "connection_latency_ms": 36.258,
+      "error": null
+    },
+    {
+      "index": 18,
+      "session_id": "118c3575-9934-4999-aa4b-283663905346",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 207.74,
+      "connection_latency_ms": 35.763,
+      "error": null
+    },
+    {
+      "index": 19,
+      "session_id": "1435cadb-0640-465c-9ae8-9125ebbe6820",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 209.407,
+      "connection_latency_ms": 35.4,
+      "error": null
+    },
+    {
+      "index": 20,
+      "session_id": "c2d1bac5-119a-40fc-a9db-7268d884e58b",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 211.687,
+      "connection_latency_ms": 34.941,
+      "error": null
+    },
+    {
+      "index": 21,
+      "session_id": "b8acc058-aba2-4110-ab90-c55af99790a6",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 213.365,
+      "connection_latency_ms": 34.174,
+      "error": null
+    },
+    {
+      "index": 22,
+      "session_id": "e2c48cd3-8e10-4ded-9f27-960d59d7b396",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 214.714,
+      "connection_latency_ms": 33.211,
+      "error": null
+    },
+    {
+      "index": 23,
+      "session_id": "f18a20fb-2cb7-4cca-b0a3-6e23ff449f77",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 315.056,
+      "connection_latency_ms": 32.345,
+      "error": null
+    },
+    {
+      "index": 24,
+      "session_id": "f132643d-edd7-44b1-9b9b-3ddff5574b04",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 282.856,
+      "connection_latency_ms": 31.664,
+      "error": null
+    },
+    {
+      "index": 25,
+      "session_id": "1a8c2c1f-d281-432a-ae33-7a0c72f896b7",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 284.371,
+      "connection_latency_ms": 31.13,
+      "error": null
+    },
+    {
+      "index": 26,
+      "session_id": "6dfe2161-053e-4094-89b8-15a1098310b2",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 285.541,
+      "connection_latency_ms": 30.605,
+      "error": null
+    },
+    {
+      "index": 27,
+      "session_id": "b9446456-5841-4dee-81f9-bbd21bced193",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 286.947,
+      "connection_latency_ms": 30.09,
+      "error": null
+    },
+    {
+      "index": 28,
+      "session_id": "e108d250-02f1-4307-8ff8-9f14acab9d50",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 288.505,
+      "connection_latency_ms": 29.616,
+      "error": null
+    },
+    {
+      "index": 29,
+      "session_id": "8ddb77d6-686d-4fff-a4e7-cb71eb9fdcab",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 293.436,
+      "connection_latency_ms": 29.411,
+      "error": null
+    },
+    {
+      "index": 30,
+      "session_id": "2523ded5-7ed1-4eb4-88c5-d024952a6c2a",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 298.667,
+      "connection_latency_ms": 29.025,
+      "error": null
+    },
+    {
+      "index": 31,
+      "session_id": "e46b765e-708b-48b6-9e4a-38b6d9e4ed95",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 289.152,
+      "connection_latency_ms": 28.326,
+      "error": null
+    },
+    {
+      "index": 32,
+      "session_id": "d7051d7d-1ee1-4b56-8b61-40196988bb26",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 290.273,
+      "connection_latency_ms": 27.853,
+      "error": null
+    },
+    {
+      "index": 33,
+      "session_id": "95113829-3bb0-42e2-b18e-57aff0f9588d",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 293.396,
+      "connection_latency_ms": 27.218,
+      "error": null
+    },
+    {
+      "index": 34,
+      "session_id": "249f36f6-2a74-4b18-b822-3ed6abd7c6cc",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 294.612,
+      "connection_latency_ms": 26.761,
+      "error": null
+    },
+    {
+      "index": 35,
+      "session_id": "82d90d3d-b619-406e-9a8e-9ad90a67adf4",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 297.156,
+      "connection_latency_ms": 26.064,
+      "error": null
+    },
+    {
+      "index": 36,
+      "session_id": "0f9c60e2-b5da-4dbe-93f6-cbc66e6be743",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 298.116,
+      "connection_latency_ms": 25.477,
+      "error": null
+    },
+    {
+      "index": 37,
+      "session_id": "fab31201-90e0-4548-baf0-b927fc0bae7b",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 301.532,
+      "connection_latency_ms": 24.936,
+      "error": null
+    },
+    {
+      "index": 38,
+      "session_id": "476c0f06-f9c0-470b-b54d-4b37f60ced35",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 302.664,
+      "connection_latency_ms": 24.389,
+      "error": null
+    },
+    {
+      "index": 39,
+      "session_id": "86699ddc-559a-4d00-b1cd-7eb1f7e4090b",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 310.433,
+      "connection_latency_ms": 22.099,
+      "error": null
+    },
+    {
+      "index": 40,
+      "session_id": "b8930053-a434-4a0b-a901-74da1d8f39e4",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 301.023,
+      "connection_latency_ms": 21.35,
+      "error": null
+    },
+    {
+      "index": 41,
+      "session_id": "ab96e52e-8170-4708-be57-e068548f3adc",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 355.112,
+      "connection_latency_ms": 125.156,
+      "error": null
+    },
+    {
+      "index": 42,
+      "session_id": "e1269919-76b6-4807-bc3a-0b166a3d9060",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 357.209,
+      "connection_latency_ms": 269.286,
+      "error": null
+    },
+    {
+      "index": 43,
+      "session_id": "19a280fa-eb2a-4545-9c34-32ddec6df26d",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 348.78,
+      "connection_latency_ms": 268.582,
+      "error": null
+    },
+    {
+      "index": 44,
+      "session_id": "b2cd9a93-0e3c-49e9-ab5e-3a74596f9774",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 349.93,
+      "connection_latency_ms": 268.066,
+      "error": null
+    },
+    {
+      "index": 45,
+      "session_id": "a4b89b41-b616-497c-9c43-8036c8477a7f",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 339.3,
+      "connection_latency_ms": 266.296,
+      "error": null
+    },
+    {
+      "index": 46,
+      "session_id": "e2a185df-16e7-46b0-92a3-0eb770c5e589",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 350.768,
+      "connection_latency_ms": 267.266,
+      "error": null
+    },
+    {
+      "index": 47,
+      "session_id": "b23e14fa-f987-4fea-baab-6680bc3fa320",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 343.67,
+      "connection_latency_ms": 266.086,
+      "error": null
+    },
+    {
+      "index": 48,
+      "session_id": "e92109c5-0d78-4cc9-83f2-6b635416f534",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 339.231,
+      "connection_latency_ms": 264.859,
+      "error": null
+    },
+    {
+      "index": 49,
+      "session_id": "c0d7beec-33cd-4a6a-9ac7-7e95dfcafb0c",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 340.672,
+      "connection_latency_ms": 264.397,
+      "error": null
+    },
+    {
+      "index": 50,
+      "session_id": "ad690b6a-f9a6-4b46-b239-39a9b3dee810",
+      "success": true,
+      "status": "ended",
+      "end_reason": "completed",
+      "authenticated": true,
+      "input_sent": true,
+      "event_types": [
+        "prompt",
+        "collect_wait",
+        "caller_input",
+        "ended"
+      ],
+      "missing_events": [],
+      "websocket_latency_ms": 343.766,
+      "connection_latency_ms": 264.944,
+      "error": null
+    }
+  ],
+  "analytics_snapshot": {
+    "flow_id": "load_test_20261224_084329_150657",
+    "flow_name": "50 Session Concurrency Load Test",
+    "generated_at": "2026-12-24T08:43:29.740424+00:00",
+    "sessions": {
+      "total": 50,
+      "by_status": {
+        "ended": 50,
+        "created": 0,
+        "running": 0,
+        "transferred": 0,
+        "disconnected": 0,
+        "failed": 0
+      },
+      "completion_rate_percent": 100.0,
+      "transfer_rate_percent": 0.0,
+      "disconnect_rate_percent": 0.0,
+      "failure_rate_percent": 0.0
+    },
+    "events": {
+      "total": 200,
+      "by_type": {
+        "prompt": 50,
+        "collect_wait": 50,
+        "caller_input": 50,
+        "ended": 50
+      },
+      "caller_input_count": 50
+    },
+    "ai": {
+      "decision_count": 0,
+      "intent_counts": {},
+      "decision_path_counts": {},
+      "fallback_count": 0,
+      "fallback_rate_percent": 0.0,
+      "fallback_reason_counts": {},
+      "average_confidence": null,
+      "model_result_count": 0,
+      "model_attempts": 0,
+      "model_failures": 0,
+      "invalid_model_responses": 0,
+      "decision_latency_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null
+      },
+      "model_latency_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null
+      }
+    }
+  }
+}
