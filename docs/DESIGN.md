@@ -419,3 +419,60 @@ started with. Publishing a new version does not update that reference
 or modify the existing JSON snapshot.
 
 The flow API supports paginated listing with bounded page sizes.
+
+## 19. Session Management and WebSocket Simulation
+
+### Session Creation
+
+A session is created against an explicit saved flow version. The session
+stores the corresponding `flow_version_id`, so later flow edits or
+publishing operations cannot change the definition used by that session.
+
+New sessions begin in the `created` state. They do not execute until an
+authenticated WebSocket connection claims them.
+
+### WebSocket Authentication and Protocol
+
+The WebSocket endpoint is:
+
+`/api/sessions/{session_id}/ws`
+
+The client sends its JWT in the first JSON message:
+
+`{"type": "auth", "token": "<access-token>"}`
+
+The token is verified using the application's JWT secret, and the
+corresponding user must still exist.
+
+During execution, the server streams runtime events as JSON messages.
+When a collect node requires caller input, the server sends an
+`input_required` message. The client responds with:
+
+`{"type": "input", "text": "caller response"}`
+
+The client may also send `ping` or `disconnect` messages. Caller input
+is limited to 4096 characters.
+
+### Event Persistence
+
+Runtime events are stored in SQLite before they are sent to the client.
+Each event write also updates the corresponding session state in the
+same database transaction.
+
+The REST API exposes session listing, session details, and paginated
+event history. Session records and event history remain stored across
+application restarts.
+
+### Execution Safeguards
+
+A session can only transition from `created` to `running` once.
+An atomic database update prevents multiple WebSocket connections from
+starting the same session.
+
+Collect-node timeouts and retry budgets remain enforced by the existing
+generic runtime engine. WebSocket disconnection is represented as a
+terminal `disconnected` session status.
+
+A live execution is not automatically resumed after a server or network
+failure. Persisted session records and event history remain available
+for inspection.

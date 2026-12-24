@@ -11,13 +11,13 @@ from sqlalchemy.orm import sessionmaker
 
 from app.api.auth import router as auth_router
 from app.api.flows import router as flows_router
-from app.core.database import (
-    create_tables,
-    get_db,
-)
+from app.api.sessions import router as sessions_router
+from app.core.database import create_tables, get_db
 from app.core.database import engine as default_engine
 from app.core.security import hash_password
+from app.engine.runtime import RuntimeEngine
 from app.models.db_models import UserRecord
+from app.services.ai_intent_service import AIIntentService
 
 
 def create_app(
@@ -87,6 +87,13 @@ def create_app(
     application.state.database_engine = database_engine
     application.state.demo_user_email = email
 
+    # Shared service keeps the bounded AI classification cache
+    # available across sessions while remaining version-aware.
+    application.state.ai_intent_service = AIIntentService()
+    application.state.runtime_engine = RuntimeEngine(
+        ai_intent_service=application.state.ai_intent_service,
+    )
+
     def database_dependency():
         with factory() as database:
             yield database
@@ -95,9 +102,10 @@ def create_app(
 
     application.include_router(auth_router)
     application.include_router(flows_router)
+    application.include_router(sessions_router)
 
     @application.get("/health", tags=["System"])
-    def health_check():
+    def health_check() -> dict[str, str]:
         return {
             "status": "healthy",
             "service": "ivr-flow-builder",

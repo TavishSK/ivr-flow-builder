@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.flow_validator import validate_flow
@@ -19,6 +19,38 @@ from app.schemas.flow import FlowDefinition
 class SessionRepository:
     def __init__(self, database: Session) -> None:
         self.database = database
+
+    @staticmethod
+    def _build_event_record(
+        session_id: str,
+        event: RuntimeEvent,
+    ) -> SessionEventRecord:
+        data = event.data
+
+        return SessionEventRecord(
+            session_id=session_id,
+            node_id=event.node_id,
+            event_type=event.event_type,
+            caller_input=data.get("input"),
+            intent=data.get("intent"),
+            confidence=data.get("confidence"),
+            decision_path=data.get("decision_path"),
+            latency_ms=data.get("latency_ms"),
+            fallback_reason=data.get("fallback_reason"),
+            event_data=data,
+            created_at=event.timestamp,
+        )
+
+    @staticmethod
+    def _copy_runtime_state(
+        record: SessionRecord,
+        session: RuntimeSession,
+    ) -> None:
+        record.status = session.status
+        record.current_node_id = session.current_node_id
+        record.session_variables = dict(session.variables)
+        record.retry_state = dict(session.collect_attempts)
+        record.ended_at = session.ended_at
 
     def create_flow_version(
         self,
@@ -107,31 +139,64 @@ class SessionRepository:
         self.database.add(record)
         self.database.commit()
 
+    def start_session(self, session_id: str) -> bool:
+        """Atomically claim a newly created session for one WebSocket."""
+
+        result = self.database.execute(
+            update(SessionRecord)
+            .where(
+                SessionRecord.id == session_id,
+                SessionRecord.status == "created",
+            )
+            .values(status="running")
+        )
+
+        self.database.commit()
+
+        return result.rowcount == 1
+
     def append_event(
         self,
         session_id: str,
         event: RuntimeEvent,
     ) -> int:
-        data = event.data
-
-        record = SessionEventRecord(
-            session_id=session_id,
-            node_id=event.node_id,
-            event_type=event.event_type,
-            caller_input=data.get("input"),
-            intent=data.get("intent"),
-            confidence=data.get("confidence"),
-            decision_path=data.get("decision_path"),
-            latency_ms=data.get("latency_ms"),
-            fallback_reason=data.get("fallback_reason"),
-            event_data=data,
-            created_at=event.timestamp,
-        )
+        record = self._build_event_record(session_id, event)
 
         self.database.add(record)
         self.database.commit()
 
         return record.id
+
+    def record_event(
+        self,
+        session: RuntimeSession,
+        event: RuntimeEvent,
+    ) -> int:
+        """
+        Persist an event and the corresponding session snapshot
+        in the same database transaction.
+        """
+
+        session_record = self.database.get(
+            SessionRecord,
+            session.session_id,
+        )
+
+        if session_record is None:
+            raise KeyError(
+                f"Session '{session.session_id}' does not exist."
+            )
+
+        event_record = self._build_event_record(
+            session.session_id,
+            event,
+        )
+
+        self.database.add(event_record)
+        self._copy_runtime_state(session_record, session)
+        self.database.commit()
+
+        return event_record.id
 
     def update_session(
         self,
@@ -147,12 +212,7 @@ class SessionRepository:
                 f"Session '{session.session_id}' does not exist."
             )
 
-        record.status = session.status
-        record.current_node_id = session.current_node_id
-        record.session_variables = dict(session.variables)
-        record.retry_state = dict(session.collect_attempts)
-        record.ended_at = session.ended_at
-
+        self._copy_runtime_state(record, session)
         self.database.commit()
 
     def get_session(
@@ -160,6 +220,11 @@ class SessionRepository:
         session_id: str,
     ) -> SessionRecord | None:
         return self.database.get(SessionRecord, session_id)
+
+    def count_sessions(self) -> int:
+        return self.database.scalar(
+            select(func.count()).select_from(SessionRecord)
+        ) or 0
 
     def list_sessions(
         self,
@@ -175,15 +240,28 @@ class SessionRepository:
 
         return list(self.database.scalars(statement).all())
 
+    def count_events(self, session_id: str) -> int:
+        return self.database.scalar(
+            select(func.count())
+            .select_from(SessionEventRecord)
+            .where(SessionEventRecord.session_id == session_id)
+        ) or 0
+
     def list_events(
         self,
         session_id: str,
+        limit: int | None = None,
+        offset: int = 0,
     ) -> list[SessionEventRecord]:
         statement = (
             select(SessionEventRecord)
             .where(SessionEventRecord.session_id == session_id)
             .order_by(SessionEventRecord.id.asc())
+            .offset(max(0, offset))
         )
+
+        if limit is not None:
+            statement = statement.limit(max(1, min(limit, 100)))
 
         return list(self.database.scalars(statement).all())
 
