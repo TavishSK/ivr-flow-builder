@@ -260,3 +260,52 @@ Status: Actual evaluation completed.
 The original estimates in this document are preserved above.
 The measurements in this section are the observed results of
 the December 24, 2026 evaluation run.
+
+## 10. Runtime Timeout Configuration Update
+
+On December 24, 2026, the application's default Ollama inference
+timeout was increased from three seconds to ten seconds.
+
+The setting is controlled by `OLLAMA_TIMEOUT_SECONDS`. The application
+passes the same configured value to both the Ollama HTTP client and
+the AI service's outer asynchronous deadline. Docker Compose defaults
+this setting to ten seconds.
+
+The evaluation report in `reports/AI_EVALUATION.md` was generated
+using the earlier three-second timeout. Its accuracy and latency
+measurements remain historical results from that evaluation run.
+They have not been recalculated or re-benchmarked because the runtime
+timeout was changed.
+
+### 10.1 Live Model Smoke Tests
+
+Four live Docker-backed simulator tests were completed on
+December 24, 2026, after the timeout change.
+
+| Caller input | Model intent | Confidence | Runtime outcome |
+|---|---|---:|---|
+| Haan bilkul, I can pay by Friday. | yes | 1.00 | accepted |
+| Nahi, I cannot pay. | no | 1.00 | declined |
+| Please call me tomorrow. | callback | 1.00 | transferred |
+| The weather is nice today. | unclear | 0.95 | clarification |
+
+All four used the model decision path without fallback or model timeout.
+
+An additional affirmative smoke test was completed through the
+production Docker frontend and WebSocket at 18:05 on December 24,
+2026. The model returned `yes` with confidence 1.00, used the model
+decision path without fallback, and the session ended as accepted.
+
+These are individual live smoke tests, not a replacement for the
+fixed 60-example benchmark.
+
+### 10.2 Interpretation
+
+The ten-second timeout provides additional headroom for local model
+inference. The successful smoke tests establish that the tested
+utterances were classified through the model path in the tested
+local environment.
+
+A new full benchmark is required before making claims about the
+effect of the ten-second timeout on dataset-wide accuracy, latency,
+or fallback rate.

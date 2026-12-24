@@ -264,3 +264,17 @@ def test_input_with_extra_whitespace_uses_same_cache_entry():
     assert first.decision_path == "model"
     assert second.decision_path == "cache"
     assert client.calls == 1
+
+
+def test_default_ai_service_timeout_is_ten_seconds():
+    service = AIIntentService()
+
+    assert service.timeout_seconds == 10.0
+    assert service.client.timeout_seconds == 10.0
+
+
+def test_custom_ai_service_timeout_is_shared_with_client():
+    service = AIIntentService(timeout_seconds=12.5)
+
+    assert service.timeout_seconds == 12.5
+    assert service.client.timeout_seconds == 12.5

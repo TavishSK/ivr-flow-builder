@@ -51,7 +51,7 @@ class AIIntentService:
     def __init__(
         self,
         client: Any | None = None,
-        timeout_seconds: float = 3.0,
+        timeout_seconds: float = 10.0,
         cache_ttl_seconds: float = 120.0,
         cache_max_entries: int = 1000,
     ) -> None:

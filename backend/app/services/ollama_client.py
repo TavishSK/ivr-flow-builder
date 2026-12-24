@@ -34,7 +34,7 @@ class OllamaClient:
         self,
         model: str = "qwen2.5:3b",
         base_url: str | None = None,
-        timeout_seconds: float = 3.0,
+        timeout_seconds: float = 10.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.model = model

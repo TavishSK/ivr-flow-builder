@@ -129,28 +129,43 @@ A disconnected caller will cause the session to be marked as disconnected and cl
 
 ## 7. API Contract
 
-The planned REST API endpoints are:
+The implemented REST API endpoints are:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | /api/auth/login | Authenticate a user. |
+| POST | /api/auth/login | Authenticate and issue JWT. |
+| GET | /api/auth/me | Retrieve the authenticated user. |
 | GET | /api/flows | List flows. |
 | POST | /api/flows | Create a flow. |
-| GET | /api/flows/{id} | Retrieve a flow. |
-| GET | /api/flows/{id}/versions | List versions. |
-| POST | /api/flows/{id}/versions | Save a new version. |
-| POST | /api/flows/{id}/versions/{version}/publish | Publish a version. |
-| POST | /api/flows/{id}/sessions | Start a simulation. |
+| GET | /api/flows/{flow_id} | Retrieve a flow. |
+| GET | /api/flows/{flow_id}/versions | List flow versions. |
+| POST | /api/flows/{flow_id}/versions | Save a new version. |
+| GET | /api/flows/{flow_id}/versions/{version_number} | Retrieve a version. |
+| POST | /api/flows/{flow_id}/versions/{version_number}/publish | Publish a version. |
+| POST | /api/sessions | Create a simulation session. |
 | GET | /api/sessions | List sessions. |
-| GET | /api/sessions/{id} | Retrieve session details. |
-| GET | /api/sessions/{id}/events | Retrieve execution trace. |
-| GET | /api/flows/{id}/analytics | Retrieve flow analytics. |
+| GET | /api/sessions/{session_id} | Retrieve session details. |
+| GET | /api/sessions/{session_id}/events | Retrieve execution events. |
+| GET | /api/flows/{flow_id}/analytics | Retrieve flow analytics. |
+| GET | /health | Check API health. |
 
-WebSocket endpoint:
+The implemented WebSocket endpoint is:
 
-`/api/ws/sessions/{session_id}`
+`/api/sessions/{session_id}/ws`
 
-List endpoints will support pagination. Protected endpoints will require authentication. Errors will use a consistent JSON response format with an error code, message, and optional details.
+The client first authenticates by sending:
+
+`{"type":"auth","token":"<JWT>"}`
+
+After authentication, caller input is sent as:
+
+`{"type":"input","text":"<caller response>"}`
+
+The server emits authentication acknowledgements, session events, input requests, completion messages, or errors.
+
+Protected REST operations and WebSocket sessions use JWT authentication. During local development, Vite proxies API and WebSocket requests to FastAPI. In the production Docker image, FastAPI serves the compiled frontend and API from the same origin.
+
+The OpenAPI document is available at `/openapi.json`, with interactive documentation at `/docs`.
 
 ## 8. Flow Validation
 
@@ -179,7 +194,7 @@ The expected response is structured JSON containing an intent and confidence sco
 The decision process will be:
 
 1. Check the recent-result cache for the same node and normalised caller text.
-2. If no cached result exists, call the local Ollama model with a three-second default timeout.
+2. If no cached result exists, call the local Ollama model using the configurable `OLLAMA_TIMEOUT_SECONDS` setting, which defaults to ten seconds. The HTTP client timeout and service-level deadline use the same value.
 3. Validate the response format and ensure that the intent belongs to the allowed list.
 4. Retry once if the response is invalid JSON or contains an unknown intent.
 5. Use the selected intent only when confidence meets the configured threshold.
@@ -212,7 +227,7 @@ Every AI decision will record the input, resulting intent, confidence, decision 
 
 ## 11. Testing and Security
 
-Unit tests will cover flow validation, graph traversal, runtime execution, AI response parsing, caching, and fallback behaviour.
+Backend unit tests cover flow validation, graph traversal, runtime execution, AI response parsing, caching, timeout handling, and fallback behaviour. Frontend tests use Vitest and React Testing Library to cover API helpers, graph conversion, authentication, session restoration, version workflows, node configuration, and simulation.
 
 Integration tests will cover REST endpoints, authentication, database persistence, and complete simulated sessions.
 
@@ -345,7 +360,7 @@ using the corresponding flow edge.
 
 Reliability behaviour:
 
-1. Each model inference has a configurable three-second deadline.
+1. Each model inference uses the configurable `OLLAMA_TIMEOUT_SECONDS` deadline, defaulting to ten seconds. The HTTP client and service-level deadline share this value.
 2. Invalid structured output and unknown intents are retried once.
 3. If the second response is invalid, the fallback edge is selected.
 4. Timeouts and unavailable Ollama services invoke the rule-based
@@ -625,3 +640,16 @@ Generated reports:
 
 - reports/LOAD_TEST_50_SESSIONS.md
 - reports/LOAD_TEST_50_SESSIONS.json
+
+## 22. Production Frontend Deployment
+
+The production Docker build uses a multi-stage image:
+
+1. Node 24 installs the frontend dependencies and builds the React application.
+2. The generated `frontend/dist` directory is copied into the Python image.
+3. FastAPI mounts the generated static files at the root path when the build exists.
+4. API routes and WebSocket routes remain registered before the static frontend mount.
+
+This allows the production frontend and backend API to run from a single container and origin. Local frontend development continues to use Vite and its configured API/WebSocket proxy.
+
+The SQLite database remains in the named Docker volume `ivr_database`. Ollama is accessed through the host-network configuration used by the local Docker Desktop deployment.

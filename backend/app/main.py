@@ -4,8 +4,10 @@ import os
 import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
 
@@ -90,7 +92,12 @@ def create_app(
 
     # Shared service keeps the bounded AI classification cache
     # available across sessions while remaining version-aware.
-    application.state.ai_intent_service = AIIntentService()
+    ollama_timeout_seconds = float(
+        os.getenv("OLLAMA_TIMEOUT_SECONDS", "10")
+    )
+    application.state.ai_intent_service = AIIntentService(
+        timeout_seconds=ollama_timeout_seconds
+    )
     application.state.runtime_engine = RuntimeEngine(
         ai_intent_service=application.state.ai_intent_service,
     )
@@ -112,6 +119,19 @@ def create_app(
             "status": "healthy",
             "service": "ivr-flow-builder",
         }
+
+    frontend_dist = (
+        Path(__file__).resolve().parents[2]
+        / "frontend"
+        / "dist"
+    )
+
+    if frontend_dist.is_dir():
+        application.mount(
+            "/",
+            StaticFiles(directory=str(frontend_dist), html=True),
+            name="frontend",
+        )
 
     return application
 

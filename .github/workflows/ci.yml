@@ -2,23 +2,19 @@ name: IVR Flow Builder CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  quality-and-tests:
-    name: Lint, Test and Validate
+  backend:
+    name: Backend lint, tests and flow validation
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -32,12 +28,41 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
-      - name: Run Ruff
+      - name: Ruff
         run: ruff check backend
 
-      - name: Run test suite
+      - name: Backend tests
         run: pytest -q
 
-      - name: Validate sample IVR flows
+      - name: Validate sample flows
         run: PYTHONPATH=. python -m scripts.validate_flows
         working-directory: backend
+
+  frontend:
+    name: Frontend tests, build and security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Frontend tests
+        run: npm test
+        working-directory: frontend
+
+      - name: Production build
+        run: npm run build
+        working-directory: frontend
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+        working-directory: frontend

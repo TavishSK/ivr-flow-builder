@@ -207,3 +207,9 @@ def test_ollama_client_explicit_base_url_overrides_environment(
     )
 
     assert client.base_url == "http://localhost:11434"
+
+
+def test_ollama_client_default_timeout_is_ten_seconds():
+    client = OllamaClient()
+
+    assert client.timeout_seconds == 10.0
